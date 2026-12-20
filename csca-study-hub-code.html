@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CSCA Study Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="CSCA exam study hub with sign up and log in accounts, per-user progress, math and physics lessons, formula vault, timed mock tests and a personal dashboard. Accounts are stored in the browser.">
+<style>
+:root{--bg:#f8fafc;--tx:#0f172a;--mu:#64748b;--cd:#fff;--bd:#e2e8f0;--m:#4f46e5;--p:#0d9488;--g:#10b981;--r:#ef4444;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1120;--tx:#e2e8f0;--mu:#94a3b8;--cd:#151e32;--bd:#263248;--m:#818cf8;--p:#2dd4bf;color-scheme:dark}}
+html{height:100%}:root[data-theme=dark]{--bg:#0b1120;--tx:#e2e8f0;--mu:#94a3b8;--cd:#151e32;--bd:#263248;--m:#818cf8;--p:#2dd4bf;color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100%;display:flex;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+nav{width:200px;padding:16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+nav h3{margin:4px 8px 12px;font-size:18px}
+main{flex:1;padding:20px;max-width:980px;min-width:0}
+h1{margin:0 0 12px;font-size:26px}h2{margin:22px 0 8px;font-size:18px;color:var(--a)}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.g .c{margin:0}
+.b{border:1px solid var(--bd);background:var(--cd);color:inherit;padding:8px 12px;border-radius:10px;cursor:pointer;font:inherit;text-align:left;transition:.15s}
+.b:hover{border-color:var(--a,var(--m))}.b.on{background:var(--a,var(--m));border-color:var(--a,var(--m));color:#fff}
+.math{--a:var(--m)}.phys{--a:var(--p)}.mock{--a:var(--g)}
+.hero{background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff;border:0}.hero p{margin:4px 0 12px}.hero input{padding:6px;border-radius:8px;border:0}
+.big{font-size:44px;font-weight:800;line-height:1}
+.pb{height:8px;background:var(--bd);border-radius:9px;margin-top:8px}.pb i{display:block;height:100%;background:var(--a);border-radius:9px;transition:.4s}
+.fx{background:color-mix(in srgb,var(--a) 12%,var(--cd));border-left:5px solid var(--a)}
+.m{font-size:1.1em;padding:6px 0;overflow-x:auto}small{color:var(--mu)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.o{display:block;width:100%;margin-top:8px}.o.ok{border-color:var(--g);background:#10b98126}.o.bad{border-color:var(--r);background:#ef444426}.o.sel{border-color:var(--a);background:color-mix(in srgb,var(--a) 15%,transparent)}.o:disabled{opacity:1;cursor:default}
+details{margin:8px 0;background:var(--bg);border-radius:10px;padding:8px 12px}summary{cursor:pointer;font-weight:600;color:var(--a)}
+.st{float:right;padding:2px 8px}
+.grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.n{width:38px;text-align:center;padding:6px 0}.n.an{background:#10b98133}.n.fl{outline:2px solid #f59e0b}.n.cur{border-color:var(--g);border-width:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:160px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:inherit;font:inherit}
+.fb{margin:8px 0 0}
+.auth{max-width:380px;margin:8vh auto;display:flex;flex-direction:column;gap:10px}.auth input,.nt{padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:inherit;font:inherit;width:100%}
+.err{color:var(--r);margin:0}.okm{color:var(--g);margin:0}.nt{min-height:60px;margin:0 0 14px;resize:vertical}.nv-u{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+@media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}nav h3{display:none}.nv-u{margin:0 0 0 auto;flex-direction:row;align-items:center;white-space:nowrap}nav .b{white-space:nowrap}main{padding:14px}}
+</style></head><body>
+<nav id="nv"></nav><main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+const showErr=m=>{const a=document.querySelector('#app');if(a)a.insertAdjacentHTML('afterbegin','<p class="err">Error: '+String(m).replace(/</g,'&lt;')+'</p>')};
+addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>showErr(e.reason&&e.reason.message||e.reason));
+const $=s=>document.querySelector(s),K={math:'Mathematics',phys:'Physics'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({done:{},bm:{},sc:[],notes:{},days:[],date:'2027-01-15'});
+let S=blank(),U=null,authErr='',authMode='in',busy=false,booted=true,id0='',nm0='';
+const mem={};let persist=true;
+try{localStorage.setItem('csca:t','1');localStorage.removeItem('csca:t')}catch(e){persist=false}
+const lsGet=k=>{try{const x=localStorage.getItem(k);if(x!==null)return JSON.parse(x)}catch(e){}return mem[k]===undefined?null:mem[k]};
+const lsSet=(k,x)=>{mem[k]=x;try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+const sv=()=>{if(U)lsSet('csca:u:'+U.uid,S)};
+async function hash(x){if(!(window.crypto&&crypto.subtle)){let h=5381;for(const c of x)h=h*33^c.charCodeAt(0);return String(h>>>0)}
+const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return[...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')).join('')}
+function enter(u){U={uid:u.id,name:u.name};S=Object.assign(blank(),lsGet('csca:u:'+u.id)||{});lsSet('csca:session',u.id);v='home';authErr='';render()}
+async function submitAuth(){const id=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value,nm=authMode=='up'&&$('#an')?$('#an').value.trim():'';id0=id;nm0=nm;authErr='';
+if(id.length<3)authErr='Username or email must be at least 3 characters.';else if(/\s/.test(id))authErr='Username or email cannot contain spaces.';else if(pw.length<6)authErr='Password must be at least 6 characters.';
+if(authErr)return render();
+busy=true;render();
+try{const us=lsGet('csca:users')||{},key='u:'+id,h=await hash(pw);
+if(authMode=='up'){if(us[key])throw'This username or email is already registered. Try logging in.';us[key]={h,name:nm||id.split('@')[0]};lsSet('csca:users',us)}
+else{if(!us[key])throw'No account found. Check the spelling or sign up.';if(us[key].h!==h)throw'Wrong password.'}
+busy=false;enter({id,name:us[key].name})}
+catch(e){busy=false;authErr=typeof e=='string'?e:'Something went wrong. Please try again.';render()}}
+function out(){sv();lsSet('csca:session',null);U=null;S=blank();mk=null;clearInterval(iv);authErr='';authMode='in';render()}
+const note=(id,t)=>{if(t)S.notes[id]=t;else delete S.notes[id];sv()};
+function auth(){const up=authMode=='up';return `<div class="c auth"><h1>CSCA Study Hub</h1><small>Create an account to save your progress. Accounts and progress are stored in this browser only.${persist?'':' Browser storage is unavailable here, so data lasts only until you close this page.'}</small>
+<div class="row"><button class="b ${up?'':'on'}" onclick="authMode='in';authErr='';render()">Log in</button><button class="b ${up?'on':''}" onclick="authMode='up';authErr='';render()">Sign up</button></div>
+${up?`<input id="an" placeholder="Display name (optional)" autocomplete="name" value="${esc(nm0)}" oninput="nm0=this.value">`:''}<input id="ae" placeholder="Username or email" autocomplete="username" value="${esc(id0)}" oninput="id0=this.value"><input id="ap" type="password" placeholder="Password (6+ characters)" autocomplete="${up?'new':'current'}-password" onkeydown="if(event.key=='Enter')submitAuth()">
+${authErr?`<p class="err">${authErr}</p>`:''}<button class="b on" ${busy?'disabled':''} onclick="submitAuth()">${busy?'Please wait…':up?'Create account':'Log in'}</button></div>`}
+const M=m=>{try{return katex.renderToString(m,{throwOnError:false,output:'mathml'})}catch(e){return esc(m)}};
+const T=s=>s.replace(/\$(.+?)\$/g,(_,m)=>M(m));
+const L=(t,f,x,sol,p,o,a,e)=>({t,f,ex:[x,sol],q:{p,o,a,e}});
+const D={math:[
+{t:'Sets & Inequalities',L:[
+L('Sets: definition, operations, representation',[['Union / intersection','A\\cup B,\\;A\\cap B'],['Inclusion–exclusion','|A\\cup B|=|A|+|B|-|A\\cap B|'],['Number of subsets','n\\text{ elements}\\Rightarrow2^n\\text{ subsets}']],'In a class of 30, 18 study French, 15 German, 5 both. How many study neither?','$|F\\cup G|=18+15-5=28$, so $30-28=2$.','A set has 4 elements. How many subsets does it have?',['8','16','4','12'],1,'$2^4=16$.'),
+L('Inequalities: quadratic and rational',[['Quadratic sign','(x-p)(x-q)<0\\iff p<x<q\\;(p<q)'],['Rational','\\tfrac{x-a}{x-b}\\ge0:\\text{ sign chart},\\;x\\ne b'],['AM–GM','\\tfrac{a+b}2\\ge\\sqrt{ab}\\;(a,b\\ge0)']],'Solve $x^2-3x-4<0$.','$(x-4)(x+1)<0\\Rightarrow-1<x<4$.','Solve $\\frac{x-1}{x+2}\\ge0$.',['$x<-2$ or $x\\ge1$','$x\\le-2$ or $x\\ge1$','$-2<x\\le1$','$x\\ge1$'],0,'Same-sign factors. $x=-2$ is excluded (zero denominator); $x=1$ is included.')]},
+{t:'Functions',L:[
+L('Concepts & properties of functions',[['Even / odd','f(-x)=f(x)\\;/\\;f(-x)=-f(x)'],['Increasing','x_1<x_2\\Rightarrow f(x_1)<f(x_2)'],['Domain rules','\\sqrt{g}:g\\ge0;\\;\\tfrac1g:g\\ne0']],'Find the domain of $f(x)=\\frac{\\sqrt{x-1}}{x-3}$.','Need $x\\ge1$ and $x\\ne3$.','Which function is odd?',['$x^2$','$x^3$','$x^2+1$','$|x|$'],1,'$(-x)^3=-x^3$.'),
+L('Elementary functions',[['Exponential ↔ log','a^x=y\\iff x=\\log_a y'],['Log laws','\\log_a(xy)=\\log_ax+\\log_ay'],['Trig periods','\\sin,\\cos:2\\pi;\\;\\tan:\\pi']],'Solve $2^{x+1}=16$.','$2^{x+1}=2^4$, so $x=3$.','$\\log_3 81=$',['2','3','4','27'],2,'$3^4=81$.'),
+L('Sequences',[['Arithmetic','a_n=a_1+(n-1)d,\\;S_n=\\tfrac{n(a_1+a_n)}2'],['Geometric','a_n=a_1r^{n-1},\\;S_n=\\tfrac{a_1(1-r^n)}{1-r}']],'Arithmetic: $a_1=3$, $d=4$. Find $S_{10}$.','$a_{10}=39$, $S_{10}=10(3+39)/2=210$.','Geometric with $a_1=2$, $r=3$. $S_4=$',['80','54','26','162'],0,'$S_4=\\frac{2(1-81)}{1-3}=80$.'),
+L('Derivatives & basic calculus',[['Definition',"f'(x)=\\lim_{h\\to0}\\tfrac{f(x+h)-f(x)}h"],['Tangent slope',"k=f'(x_0)"],['Monotonicity',"f'>0\\Rightarrow f\\text{ increasing}"]],'Find the tangent slope of $y=x^2-4x$ at $x=3$.',"$y'=2x-4$; at $x=3$ the slope is $2$.",'$f(x)=x^3-3x$ has a local minimum at $x=$',['$-1$','$0$','$1$','$3$'],2,"$f'=3x^2-3=0\\Rightarrow x=\\pm1$; $f''=6x>0$ only at $x=1$.")]},
+{t:'Geometry & Algebra',L:[
+L('Plane analytic geometry',[['Line','y-y_0=k(x-x_0)'],['Circle','(x-a)^2+(y-b)^2=r^2'],['Ellipse / hyperbola','\\tfrac{x^2}{a^2}+\\tfrac{y^2}{b^2}=1\\;/\\;\\tfrac{x^2}{a^2}-\\tfrac{y^2}{b^2}=1'],['Parabola','y^2=4px,\\;\\text{focus }(p,0)']],'Find the centre and radius of $x^2+y^2-4x+6y=3$.','$(x-2)^2+(y+3)^2=16$: centre $(2,-3)$, $r=4$.','Distance from $(0,0)$ to the line $3x+4y-10=0$:',['1','2','3','10'],1,'$d=\\frac{|-10|}{\\sqrt{9+16}}=2$.'),
+L('Vectors & complex numbers',[['Dot product','\\vec a\\cdot\\vec b=a_1b_1+a_2b_2'],['Product','(a+bi)(c+di)=(ac-bd)+(ad+bc)i'],['Modulus','|a+bi|=\\sqrt{a^2+b^2}']],'Compute $(1+2i)(3-i)$.','$3-i+6i-2i^2=5+5i$.','$|3+4i|=$',['5','7','25','1'],0,'$\\sqrt{9+16}=5$.'),
+L('Solid geometry & space coordinates',[['Distance in space','|AB|=\\sqrt{\\Delta x^2+\\Delta y^2+\\Delta z^2}'],['Cuboid diagonal','d=\\sqrt{a^2+b^2+c^2}'],['Cylinder / cone','V=\\pi r^2h\\;/\\;V=\\tfrac13\\pi r^2h'],['Sphere','V=\\tfrac43\\pi r^3']],'Find the diagonal of a $2\\times3\\times6$ cuboid.','$\\sqrt{4+9+36}=7$.','Volume of a cone with $r=3$, $h=4$:',['$12\\pi$','$36\\pi$','$9\\pi$','$16\\pi$'],0,'$\\frac13\\pi\\cdot9\\cdot4=12\\pi$.')]},
+{t:'Probability & Statistics',L:[
+L('Classical probability',[['Classical model','P(A)=\\tfrac{n(A)}{n(\\Omega)}'],['Complement','P(\\bar A)=1-P(A)'],['Combinations','C_n^k=\\tfrac{n!}{k!(n-k)!}']],'Two fair dice: find $P(\\text{sum}=7)$.','6 of 36 outcomes: $\\frac16$.','In how many ways can 2 students be chosen from 5?',['10','20','5','25'],0,'$C_5^2=10$.'),
+L('Mean & variance',[['Mean','\\bar x=\\tfrac1n\\sum x_i'],['Variance','s^2=\\tfrac1n\\sum(x_i-\\bar x)^2']],'Find the variance of 2, 4, 6.','Mean $4$; $\\frac{4+0+4}{3}=\\frac83$.','Mean of 3, 5, 7, 9, 11:',['5','7','9','35'],1,'$35/5=7$.'),
+L('Normal distribution',[['Notation','X\\sim N(\\mu,\\sigma^2)'],['Standardise','Z=\\tfrac{X-\\mu}{\\sigma}'],['Empirical rule','P(|X-\\mu|<\\sigma)\\approx0.68']],'$X\\sim N(10,4)$. Find $P(X>10)$.','Symmetric about the mean: $0.5$.','$X\\sim N(50,25)$. The value 60 corresponds to $Z=$',['2','0.4','10','2.5'],0,'$\\sigma=5$, so $Z=(60-50)/5=2$.')]}],
+phys:[
+{t:'Mechanics',L:[
+L('Kinematics',[['Velocity','v=u+at'],['Displacement','s=ut+\\tfrac12at^2'],['Free fall','v^2=2gh,\\;g\\approx10\\,\\text{m/s}^2']],'A stone is dropped from 20 m. Time to land? ($g=10$)','$h=\\tfrac12gt^2\\Rightarrow t=\\sqrt{2\\cdot20/10}=2\\,\\text{s}$.','A car starts from rest with $a=3\\,\\text{m/s}^2$. Speed after 4 s?',['12 m/s','7 m/s','24 m/s','1.3 m/s'],0,'$v=at=12\\,\\text{m/s}$.'),
+L('Newton’s laws',[['Second law','\\sum F=ma'],['Friction','f=\\mu N'],['Weight','W=mg']],'A 5 kg block has a net force of 20 N. Find $a$.','$a=20/5=4\\,\\text{m/s}^2$.','A 2 kg block ($\\mu=0.5$, $g=10$) is pushed with 15 N. Acceleration?',['2.5 m/s²','7.5 m/s²','5 m/s²','10 m/s²'],0,'Friction $=0.5\\cdot20=10$ N; net $5$ N; $a=2.5$.'),
+L('Momentum & impulse',[['Momentum','p=mv'],['Impulse','J=F\\Delta t=\\Delta p'],['Conservation','m_1u_1+m_2u_2=m_1v_1+m_2v_2']],'A 2 kg mass at 3 m/s sticks to a 1 kg mass at rest. Final speed?','$2\\cdot3=3v\\Rightarrow v=2\\,\\text{m/s}$.','A 0.5 kg ball goes from $+4$ to $-4$ m/s. Impulse magnitude?',['4 N·s','2 N·s','0','8 N·s'],0,'$\\Delta p=0.5\\cdot8=4$ N·s.'),
+L('Work, energy & conservation',[['Work','W=Fs\\cos\\theta'],['Kinetic energy','E_k=\\tfrac12mv^2'],['Potential energy','E_p=mgh'],['Conservation','E_k+E_p=\\text{const}']],'A ball is dropped from 5 m. Speed at the ground? ($g=10$)','$mgh=\\tfrac12mv^2\\Rightarrow v=\\sqrt{2\\cdot10\\cdot5}=10\\,\\text{m/s}$.','Kinetic energy of 2 kg moving at 3 m/s:',['9 J','6 J','18 J','3 J'],0,'$\\tfrac12\\cdot2\\cdot9=9$ J.'),
+L('Circular motion & gravitation',[['Centripetal acceleration','a_c=\\tfrac{v^2}{r}=\\omega^2r'],['Gravitation','F=\\tfrac{GMm}{r^2}'],['Orbital speed','v=\\sqrt{GM/r}']],'The distance between two masses doubles. By what factor does the force change?','Inverse square law: factor $\\frac14$.','A 1 kg mass moves on a horizontal circle, $r=2$ m, $v=4$ m/s. Tension?',['8 N','2 N','32 N','16 N'],0,'$F=mv^2/r=16/2=8$ N.'),
+L('Simple harmonic motion & mechanical waves',[['Spring','T=2\\pi\\sqrt{m/k}'],['Pendulum','T=2\\pi\\sqrt{L/g}'],['Wave speed','v=f\\lambda']],'A 1 kg mass on a spring with $k=100$ N/m. Find $T$.','$T=2\\pi\\sqrt{1/100}=0.2\\pi\\approx0.63\\,\\text{s}$.','A wave has $f=5$ Hz and $\\lambda=4$ m. Speed?',['20 m/s','1.25 m/s','9 m/s','0.8 m/s'],0,'$v=f\\lambda=20$ m/s.')]},
+{t:'Electromagnetism',L:[
+L('Electrostatics',[['Coulomb’s law','F=k\\tfrac{q_1q_2}{r^2}'],['Field strength','E=\\tfrac Fq=\\tfrac{kQ}{r^2}'],['Potential','V=\\tfrac{kQ}{r},\\;E=\\tfrac Vd']],'100 V across plates 0.5 m apart. Find $E$.','$E=V/d=200$ V/m.','The distance between two point charges doubles. The force becomes:',['1/4','1/2','2×','4×'],0,'$F\\propto1/r^2$.'),
+L('Direct current circuits',[['Ohm’s law','V=IR'],['Series','R=R_1+R_2'],['Parallel','\\tfrac1R=\\tfrac1{R_1}+\\tfrac1{R_2}'],['Power','P=IV']],'Find the resistance of 6 Ω and 3 Ω in parallel.','$\\frac1R=\\frac16+\\frac13=\\frac12$, so $R=2\\,\\Omega$.','12 V across 2 Ω and 4 Ω in series. Current?',['2 A','6 A','3 A','1 A'],0,'$I=12/6=2$ A.'),
+L('Magnetic field & forces',[['Ampère force','F=BIL\\sin\\theta'],['Lorentz force','F=qvB\\sin\\theta'],['Circular path','r=\\tfrac{mv}{qB}']],'A 0.5 m wire carries 4 A perpendicular to $B=0.2$ T. Force?','$F=0.2\\cdot4\\cdot0.5=0.4$ N.','A charge moves parallel to a magnetic field. The magnetic force is:',['zero','$qvB$','$qB/v$','maximum'],0,'$\\sin0^\\circ=0$.'),
+L('Electromagnetic induction',[['Faraday’s law','\\varepsilon=-N\\tfrac{\\Delta\\Phi}{\\Delta t}'],['Motional emf','\\varepsilon=BLv'],['Flux','\\Phi=BA\\cos\\theta']],'A rod ($L=0.5$ m) moves at 4 m/s in $B=0.5$ T. Find the emf.','$\\varepsilon=0.5\\cdot0.5\\cdot4=1$ V.','Lenz’s law says the induced current:',['opposes the change in flux','aids the change in flux','is always zero','is parallel to B'],0,'The induced effect opposes the change that causes it.')]},
+{t:'Thermodynamics',L:[
+L('Kinetic theory of gases',[['Mean kinetic energy','\\bar E_k=\\tfrac32k_BT'],['Pressure','p=\\tfrac13\\rho\\overline{v^2}']],'Absolute temperature of a gas doubles. What happens to mean KE?','$\\bar E_k\\propto T$, so it doubles.','Mean translational KE of gas molecules depends on:',['absolute temperature only','pressure only','molecular mass only','volume only'],0,'$\\bar E_k=\\frac32k_BT$.'),
+L('Ideal gas equation of state',[['State equation','pV=nRT'],['Isothermal','p_1V_1=p_2V_2'],['Isobaric','\\tfrac{V_1}{T_1}=\\tfrac{V_2}{T_2}']],'Gas at 1 atm, 2 L, compressed isothermally to 1 L. Find $p$.','$p_2=1\\cdot2/1=2$ atm.','At constant volume the absolute temperature doubles. Pressure:',['doubles','halves','is unchanged','quadruples'],0,'$p\\propto T$ at constant $V$.'),
+L('First law of thermodynamics',[['First law','\\Delta U=Q-W_{by}'],['Isothermal ideal gas','\\Delta U=0'],['Work by gas','W_{by}=p\\Delta V']],'A gas absorbs 500 J and does 200 J of work. Find $\\Delta U$.','$\\Delta U=500-200=300$ J.','A gas absorbs 300 J and does 120 J of work. $\\Delta U=$',['180 J','420 J','−180 J','300 J'],0,'$300-120=180$ J.')]},
+{t:'Optics',L:[
+L('Geometrical optics',[['Reflection','\\theta_i=\\theta_r'],['Snell’s law','n_1\\sin\\theta_1=n_2\\sin\\theta_2'],['Thin lens','\\tfrac1f=\\tfrac1u+\\tfrac1v'],['Critical angle','\\sin C=n_2/n_1']],'Light enters glass ($n=1.5$) at $30^\\circ$. Find $\\sin\\theta_2$.','$\\sin\\theta_2=0.5/1.5=\\frac13$.','Object 30 cm from a converging lens, $f=10$ cm. Image distance?',['15 cm','20 cm','7.5 cm','30 cm'],0,'$\\frac1v=\\frac1{10}-\\frac1{30}=\\frac1{15}$.'),
+L('Physical optics: interference & diffraction',[['Young’s fringes','\\Delta y=\\tfrac{\\lambda D}{d}'],['Bright fringes','d\\sin\\theta=m\\lambda'],['Single-slit minima','a\\sin\\theta=m\\lambda']],'$\\lambda=500$ nm, $D=2$ m, $d=1$ mm. Fringe spacing?','$\\frac{500\\times10^{-9}\\cdot2}{10^{-3}}=1$ mm.','If the slit separation $d$ doubles, the fringe spacing:',['halves','doubles','is unchanged','quadruples'],0,'$\\Delta y\\propto1/d$.')]},
+{t:'Modern Physics',L:[
+L('Photoelectric effect',[['Einstein’s equation','E_k^{max}=hf-W_0'],['Threshold frequency','f_0=W_0/h'],['Photon energy','E=hf=hc/\\lambda']],'Photon energy 5 eV, work function 2 eV. Maximum KE?','$5-2=3$ eV.','Raising intensity at a fixed frequency above threshold changes:',['photoelectrons per second','maximum KE','threshold frequency','work function'],0,'Intensity sets the number of photons, not their energy.'),
+L('Atomic structure',[['Bohr levels (H)','E_n=-\\tfrac{13.6\\,\\text{eV}}{n^2}'],['Emission','hf=E_i-E_f']],'Photon energy for hydrogen $n=2\\to1$?','$-3.4-(-13.6)=10.2$ eV.','Energy of the hydrogen ground state:',['−13.6 eV','+13.6 eV','−3.4 eV','0'],0,'$E_1=-13.6$ eV.'),
+L('Fundamentals of nuclear physics',[['Mass–energy','E=\\Delta m\\,c^2'],['Half-life','N=N_0(\\tfrac12)^{t/T}'],['Conservation','\\text{mass number }A\\text{ and charge }Z\\text{ conserved}']],'Fraction of a sample left after 3 half-lives?','$(\\frac12)^3=\\frac18$.','A sample has $T=4$ days. Fraction left after 8 days?',['1/4','1/2','1/8','0'],0,'Two half-lives: $(\\frac12)^2=\\frac14$.')]}]};
+const ALL=[],FS=[];
+for(const k in D)D[k].forEach((c,i)=>c.L.forEach((l,j)=>{ALL.push({...l.q,k,id:k+'.'+i+'.'+j,ch:l.t});l.f.forEach((f,n)=>FS.push({k,id:'f.'+k+'.'+i+'.'+j+'.'+n,n:f[0],t:f[1],c:l.t}))}));
+let v='home',mk=null,iv=null,vq='',vs='all',vb=false;const ch={math:0,phys:0},X={};
+const star=id=>`<button class="b st" onclick="bm('${id}',this)">${S.bm[id]?'★':'☆'}</button>`;
+function bm(id,el){S.bm[id]?delete S.bm[id]:S.bm[id]=1;sv();el.textContent=S.bm[id]?'★':'☆';if(v=='vault')drawV()}
+const pct=k=>{let n=0,d=0;D[k].forEach((c,i)=>c.L.forEach((l,j)=>{d++;if(S.done[k+'.'+i+'.'+j])n++}));return Math.round(100*n/d)};
+const card=(n,p,c,s)=>`<div class="c ${c}"><small>${n}</small><div class="big" style="color:var(--a)">${p}</div><div class="pb"><i style="width:${s}%"></i></div></div>`;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mark=()=>{const d=ymd(new Date());if(!S.days.includes(d))S.days.push(d)};
+function streak(){let n=0,d=new Date();const h=()=>S.days.includes(ymd(d));if(!h())d.setDate(d.getDate()-1);while(h()){n++;d.setDate(d.getDate()-1)}return n}
+const avg=()=>S.sc.length?Math.round(S.sc.reduce((t,x)=>t+100*x.s/x.n,0)/S.sc.length):0;
+const rdy=()=>{const l=(pct('math')+pct('phys'))/2;return Math.round(S.sc.length?.6*l+.4*avg():l)};
+const mp=(k,i)=>Math.round(100*D[k][i].L.filter((l,j)=>S.done[k+'.'+i+'.'+j]).length/D[k][i].L.length);
+const mrow=x=>`${x.d} · ${x.m=='all'?'Full mix':K[x.m]}: <b>${x.s}/${x.n}</b> (${Math.round(100*x.s/x.n)}%)`+(x.b?' · '+[x.b.mn?`Math ${x.b.ms}/${x.b.mn}`:'',x.b.pn?`Physics ${x.b.ps}/${x.b.pn}`:''].filter(Boolean).join(' · '):'');
+const go=(k,i)=>{ch[k]=i;nav(k)};
+function nextL(){const q=k=>D[k].flatMap((c,i)=>c.L.map((l,j)=>({k,i,t:l.t,id:k+'.'+i+'.'+j}))).filter(x=>!S.done[x.id]);
+const a=q('math'),b=q('phys'),[f,t]=pct('math')<=pct('phys')?[a,b]:[b,a],o=[];
+for(let n=0;o.length<3&&(n<f.length||n<t.length);n++){if(f[n])o.push(f[n]);if(o.length<3&&t[n])o.push(t[n])}return o}
+function home(){let d=Math.ceil((new Date(S.date)-Date.now())/864e5);d=isNaN(d)?'–':Math.max(d,0);const nt=Object.keys(S.notes);
+return `<div class="c hero"><h1>Welcome back, ${esc(U.name)}</h1><div class="row" style="gap:28px"><div><div class="big">${rdy()}%</div><p>overall readiness</p></div><div><div class="big">${streak()} 🔥</div><p>day streak</p></div><div><div class="big">${d}</div><p>days to exam</p></div></div><label>Exam date <input type="date" value="${S.date}" onchange="S.date=this.value;sv();render()"></label></div>
+<div class="g">${card('Mathematics done',pct('math')+'%','math',pct('math'))}${card('Physics done',pct('phys')+'%','phys',pct('phys'))}${card('Mock tests taken',S.sc.length,'mock',Math.min(S.sc.length*10,100))}${card('Average mock score',avg()+'%','mock',avg())}</div>
+<h2 style="color:inherit">Recommended next</h2><div class="g">${nextL().map(x=>`<button class="b c ${x.k}" onclick="go('${x.k}',${x.i})"><small>${K[x.k]}</small><br><b>${x.t}</b></button>`).join('')||'<p>Every lesson is complete. Take a full mock!</p>'}</div>
+<h2 style="color:inherit">Recent mock scores</h2>${S.sc.length?S.sc.slice(-5).reverse().map(x=>`<div class="c mock">${mrow(x)}</div>`).join(''):'<p><small>No mock tests yet.</small></p>'}
+<h2 style="color:inherit">Syllabus map</h2><div class="g">${['math','phys'].flatMap(k=>D[k].map((c,i)=>`<button class="b c ${k}" onclick="go('${k}',${i})"><small>${K[k]}</small><br><b>${c.t}</b><br><small>${mp(k,i)}% done</small><div class="pb"><i style="width:${mp(k,i)}%"></i></div></button>`)).join('')}</div>
+<h2 style="color:inherit">My notes</h2>${nt.length?nt.map(id=>{const[k,i,j]=id.split('.');return `<div class="c ${k}"><small>${D[k][i].L[j].t}</small><p>${esc(S.notes[id])}</p></div>`}).join(''):'<p><small>Notes you write inside lessons appear here.</small></p>'}
+<p><small>Readiness = 60% lesson completion + 40% average mock score (lessons only until your first mock). A lesson counts as done when you answer its practice question correctly. Format per the official 2025 syllabi: 60 min, 48 multiple-choice questions per subject. Confirm dates on csca.cn; your exam date above is editable.</small></p>`}
+function qH(id){const[k,i,j]=id.split('.'),q=D[k][i].L[j].q,x=X[id];
+return `<div class="c" id="q_${id}">${star(id)}<p><b>Practice.</b> ${T(q.p)}</p>${q.o.map((o,n)=>`<button class="b o ${x==null?'':n==q.a?'ok':n==x?'bad':''}" ${x==null?'':'disabled'} onclick="pick('${id}',${n})">${T(o)}</button>`).join('')}${x==null?'':`<p class="fb">${x==q.a?'✓ Correct. ':'✗ Not quite. '}${T(q.e)} <button class="b" onclick="X['${id}']=null;rp('${id}')">Retry</button></p>`}</div>`}
+const rp=id=>{const e=document.getElementById('q_'+id);if(e)e.outerHTML=qH(id)};
+function pick(id,j){X[id]=j;const[k,i,n]=id.split('.');if(j==D[k][i].L[n].q.a){S.done[id]=1;mark();sv()}rp(id)}
+function sub(k){const i=ch[k],c=D[k][i];
+return `<div class="${k}"><h1>${K[k]}</h1><div class="pills">${D[k].map((x,j)=>`<button class="b ${j==i?'on':''}" onclick="ch['${k}']=${j};render()">${x.t} · ${mp(k,j)}%</button>`).join('')}</div>
+${c.L.map((l,j)=>`<h2>${i+1}.${j+1} ${l.t}</h2><div class="g">${l.f.map((f,n)=>`<div class="c fx">${star('f.'+k+'.'+i+'.'+j+'.'+n)}<small>${f[0]}</small><div class="m">${M(f[1])}</div></div>`).join('')}</div><div class="c"><b>Worked example.</b> ${T(l.ex[0])}<details><summary>Show solution</summary>${T(l.ex[1])}</details></div>${qH(k+'.'+i+'.'+j)}<textarea class="nt" placeholder="My notes for this lesson…" oninput="note('${k+'.'+i+'.'+j}',this.value)">${esc(S.notes[k+'.'+i+'.'+j]||'')}</textarea>`).join('')}</div>`}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function start(m){const qs=ALL.filter(q=>m=='all'||q.k==m);mk={m,qs,i:0,a:{},fl:{},left:qs.length*75,end:false};clearInterval(iv);iv=setInterval(tick,1000);render()}
+function tick(){if(!mk||mk.end)return clearInterval(iv);if(--mk.left<=0)return fin();const e=document.getElementById('tm');if(e)e.textContent=fmt(mk.left)}
+function fin(){if(mk.end)return;clearInterval(iv);mk.end=true;mk.s=mk.qs.filter((q,i)=>mk.a[i]===q.a).length;
+const b={ms:0,mn:0,ps:0,pn:0};mk.qs.forEach((q,i)=>{const c=q.k=='math'?'m':'p';b[c+'n']++;if(mk.a[i]===q.a)b[c+'s']++});
+S.sc.push({m:mk.m,s:mk.s,n:mk.qs.length,d:ymd(new Date()),b});mark();sv();render()}
+function mock(){
+if(!mk)return `<div class="mock"><h1>Mock tests</h1><div class="g">${[['math','Math mock'],['phys','Physics mock'],['all','Full mixed simulation']].map(([m,n])=>`<button class="b c" onclick="start('${m}')"><b>${n}</b><br><small>${ALL.filter(q=>m=='all'||q.k==m).length} questions · 75 s each (the real exam allows 60 min for 48)</small></button>`).join('')}</div>
+<h2 style="color:inherit">History</h2>${S.sc.length?S.sc.slice(-8).reverse().map(x=>`<div class="c">${mrow(x)}</div>`).join(''):'<p><small>No attempts yet.</small></p>'}</div>`;
+if(mk.end)return `<div class="mock"><h1>Score: ${mk.s}/${mk.qs.length} (${Math.round(100*mk.s/mk.qs.length)}%)</h1><div class="pb"><i style="width:${100*mk.s/mk.qs.length}%"></i></div><h2>Review</h2>${mk.qs.map((q,i)=>{const ok=mk.a[i]===q.a;return `<div class="c ${q.k}">${star(q.id)}<small>${q.ch}</small><p><b>${T(q.p)}</b></p><p>${ok?'✓ Correct: ':'✗ Your answer: '+(mk.a[i]==null?'none':T(q.o[mk.a[i]]))+' · Correct: '}${T(q.o[q.a])}</p>${ok?'':`<p>${T(q.e)}</p>`}</div>`}).join('')}<button class="b" onclick="mk=null;render()">Back to mock tests</button></div>`;
+const q=mk.qs[mk.i];
+return `<div class="mock"><div class="c row"><b>⏱ <span id="tm">${fmt(mk.left)}</span></b><span>Question ${mk.i+1}/${mk.qs.length}</span><small>green = answered · orange = flagged</small></div>
+<div class="grid">${mk.qs.map((_,n)=>`<button class="b n ${mk.a[n]!=null?'an':''} ${mk.fl[n]?'fl':''} ${n==mk.i?'cur':''}" onclick="mk.i=${n};render()">${n+1}</button>`).join('')}</div>
+<div class="c"><small>${q.ch}</small><p><b>${T(q.p)}</b></p>${q.o.map((o,n)=>`<button class="b o ${mk.a[mk.i]===n?'sel':''}" onclick="mk.a[mk.i]=${n};render()">${T(o)}</button>`).join('')}</div>
+<div class="row"><button class="b" onclick="mk.i=Math.max(0,mk.i-1);render()">← Prev</button><button class="b" onclick="mk.i=Math.min(mk.qs.length-1,mk.i+1);render()">Next →</button><button class="b" onclick="mk.fl[mk.i]=!mk.fl[mk.i];render()">⚑ Flag</button><button class="b on" onclick="fin()">Finish</button></div></div>`}
+function vault(){return `<h1>Formula Vault</h1><div class="c row"><input placeholder="Search formulas…" value="${vq}" oninput="vq=this.value;drawV()">${['all','math','phys'].map(s=>`<button class="b ${vs==s?'on':''}" onclick="vs='${s}';render()">${s=='all'?'All':K[s]}</button>`).join('')}<button class="b ${vb?'on':''}" onclick="vb=!vb;render()">★ Saved</button></div><div id="vl" class="g"></div>`}
+function drawV(){const s=vq.toLowerCase(),f=FS.filter(x=>(vs=='all'||x.k==vs)&&(!vb||S.bm[x.id])&&(x.n+' '+x.c).toLowerCase().includes(s)),qs=vb?ALL.filter(q=>S.bm[q.id]&&(vs=='all'||q.k==vs)):[];
+$('#vl').innerHTML=f.map(x=>`<div class="c fx ${x.k}">${star(x.id)}<small>${K[x.k]} · ${x.c}</small><br><b>${x.n}</b><div class="m">${M(x.t)}</div></div>`).join('')+(qs.length?`<h2 style="grid-column:1/-1;color:inherit">Saved questions</h2>`+qs.map(q=>`<div class="c ${q.k}">${star(q.id)}<b>${T(q.p)}</b><p>Answer: ${T(q.o[q.a])}. ${T(q.e)}</p></div>`).join(''):'')||'<p><small>Nothing here yet.</small></p>'}
+const NAV=[['home','Dashboard'],['math','Mathematics'],['phys','Physics'],['mock','Mock tests'],['vault','Formula vault']];
+function render(){if(!booted){$('#nv').innerHTML='';$('#app').innerHTML='<p>Loading…</p>';return}
+if(!U){$('#nv').innerHTML='';$('#app').innerHTML=auth();return}
+$('#nv').innerHTML='<h3>CSCA Hub</h3>'+NAV.map(([id,n])=>`<button class="b ${v==id?'on':''}" onclick="nav('${id}')">${n}</button>`).join('')+`<div class="nv-u"><small>${esc(U.name)}</small><button class="b" onclick="out()">Log out</button></div>`;
+$('#app').innerHTML=(authErr?`<p class="err">${authErr}</p>`:'')+({home,math:()=>sub('math'),phys:()=>sub('phys'),mock,vault})[v]();if(v=='vault')drawV()}
+function nav(x){v=x;render();scrollTo(0,0)}
+{const id=lsGet('csca:session'),us=lsGet('csca:users')||{};if(id&&us['u:'+id])enter({id,name:us['u:'+id].name});else render()}
+</script></body></html>
